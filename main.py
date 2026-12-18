@@ -1,20 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: the text your pillow sends you at midnight."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+TEXT = (
+    "It's midnight and you've flipped me four times; pick a side, "
+    "this relationship needs some commitment."
+)
 
-TEXT = 'Keep flipping me for the cold side if you must; both sides heard what you whispered at 2 a.m.'
+
+def validate(line: str) -> str:
+    """Enforce the form: one line, 140 characters, ending with a period."""
+    if "\n" in line.strip():
+        raise ValueError("pillow text must be a single line")
+    if not line.strip():
+        raise ValueError("pillow text must not be empty")
+    if len(line) > 140:
+        raise ValueError("pillow text must fit in 140 characters")
+    if not line.endswith("."):
+        raise ValueError("pillow text must finish with a period")
+    return line
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(TEXT)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
